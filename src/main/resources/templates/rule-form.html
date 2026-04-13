@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Rule - Fraud Detection</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🛡️ Fraud Detection System</h1>
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/transactions}">Transactions</a>
+        <a th:href="@{/alerts}">Alerts</a>
+        <a th:href="@{/rules}">Rules</a>
+    </div>
+</nav>
+<div class="container" style="max-width:600px;">
+    <div class="card">
+        <h2>➕ Add Fraud Detection Rule</h2>
+        <form th:action="@{/rules/save}" method="post" th:object="${rule}">
+            <div class="form-group">
+                <label>Rule Name</label>
+                <input type="text" th:field="*{ruleName}" placeholder="e.g., High Amount Check" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea th:field="*{description}" rows="2" placeholder="What does this rule check?"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Rule Type</label>
+                    <select th:field="*{ruleType}" required>
+                        <option value="">-- Select --</option>
+                        <option value="AMOUNT">Amount Based</option>
+                        <option value="VELOCITY">Velocity / Frequency</option>
+                        <option value="GEO">Geographic</option>
+                        <option value="DEVICE">Device / IP</option>
+                        <option value="PATTERN">Pattern / Behavioral</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Threshold Value</label>
+                    <input type="number" th:field="*{thresholdValue}" step="0.01" placeholder="e.g., 50000">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Risk Points (added to score when triggered)</label>
+                <input type="number" th:field="*{riskPoints}" min="1" max="50" placeholder="e.g., 25" required>
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-success" style="flex:1;">💾 Save Rule</button>
+                <a th:href="@{/rules}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
+

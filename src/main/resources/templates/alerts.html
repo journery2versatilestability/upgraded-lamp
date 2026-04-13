@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Alerts - Fraud Detection</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🛡️ Fraud Detection System</h1>
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/transactions}">Transactions</a>
+        <a th:href="@{/transactions/new}">+ New Txn</a>
+        <a th:href="@{/alerts}">Alerts</a>
+        <a th:href="@{/rules}">Rules</a>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <h2 style="color:var(--primary-light);margin-bottom:1.5rem;">🚨 Fraud Alerts
+        <span style="font-size:0.9rem;color:var(--text-muted);" th:text="'(' + ${unresolvedCount} + ' unresolved)'"></span>
+    </h2>
+
+    <table th:if="${!#lists.isEmpty(alerts)}">
+        <thead><tr><th>ID</th><th>Transaction</th><th>Type</th><th>Message</th><th>Severity</th><th>Status</th><th>Time</th><th>Action</th></tr></thead>
+        <tbody>
+            <tr th:each="alert : ${alerts}" th:style="${!alert.resolved ? 'background: rgba(239,68,68,0.05);' : ''}">
+                <td th:text="${alert.id}">1</td>
+                <td><a th:href="@{'/transactions/' + ${alert.transaction.id}}" style="color:var(--primary-light);" th:text="${alert.transaction.transactionId}">TXN</a></td>
+                <td><span class="badge badge-critical" th:text="${alert.alertType}">TYPE</span></td>
+                <td th:text="${alert.alertMessage}" style="font-size:0.85rem;max-width:300px;">Message</td>
+                <td><span th:text="${alert.severity} + '/5'" style="color:var(--critical);font-weight:700;">5/5</span></td>
+                <td>
+                    <span th:if="${!alert.resolved}" class="badge badge-critical">OPEN</span>
+                    <span th:if="${alert.resolved}" class="badge badge-approved" th:text="${alert.resolution}">RESOLVED</span>
+                </td>
+                <td th:text="${#temporals.format(alert.createdAt, 'dd-MMM HH:mm')}" style="font-size:0.85rem;">Date</td>
+                <td>
+                    <form th:if="${!alert.resolved}" th:action="@{'/alerts/' + ${alert.id} + '/resolve'}" method="post" style="display:flex;gap:0.3rem;">
+                        <input type="hidden" name="resolvedBy" value="Admin">
+                        <button type="submit" name="resolution" value="FALSE_POSITIVE" class="btn btn-success btn-sm">✅ False+</button>
+                        <button type="submit" name="resolution" value="FRAUD_CONFIRMED" class="btn btn-danger btn-sm">🚫 Fraud</button>
+                    </form>
+                    <span th:if="${alert.resolved}" style="font-size:0.8rem;color:var(--text-muted);" th:text="'by ' + ${alert.resolvedBy}">by Admin</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div th:if="${#lists.isEmpty(alerts)}" style="text-align:center;padding:3rem;color:var(--text-muted);">
+        <h3>🎉 No alerts — all clear!</h3>
+    </div>
+</div>
+</body>
+</html>
+

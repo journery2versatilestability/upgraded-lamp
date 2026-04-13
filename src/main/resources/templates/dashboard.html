@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🛡️ Fraud Detection System</h1>
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/transactions}">Transactions</a>
+        <a th:href="@{/transactions/new}">+ New Txn</a>
+        <a th:href="@{/alerts}">Alerts</a>
+        <a th:href="@{/rules}">Rules</a>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3 th:text="${stats.totalTransactions}" style="color: var(--primary-light);">0</h3>
+            <p>Total Transactions</p>
+        </div>
+        <div class="stat-card">
+            <h3 th:text="${stats.fraudulentCount}" style="color: var(--critical);">0</h3>
+            <p>Fraud Detected</p>
+        </div>
+        <div class="stat-card">
+            <h3 th:text="${stats.fraudRate} + '%'" style="color: var(--high);">0%</h3>
+            <p>Fraud Rate</p>
+        </div>
+        <div class="stat-card">
+            <h3 th:text="'₹' + ${#numbers.formatDecimal(stats.fraudAmount, 0, 'COMMA', 0, 'POINT')}" style="color: var(--warning);">₹0</h3>
+            <p>Fraud Amount</p>
+        </div>
+        <div class="stat-card">
+            <h3 th:text="${stats.avgRiskScore}" style="color: var(--medium);">0</h3>
+            <p>Avg Risk Score</p>
+        </div>
+        <div class="stat-card">
+            <h3 th:text="${stats.unresolvedAlerts}" style="color: var(--critical);">0</h3>
+            <p>Open Alerts</p>
+        </div>
+    </div>
+
+    <!-- Risk Distribution -->
+    <div class="card">
+        <h2>📊 Risk Distribution</h2>
+        <div class="stats-grid" style="margin-bottom: 0;">
+            <div class="stat-card" style="border-left: 4px solid var(--low);">
+                <h3 th:text="${stats.lowRisk}" style="color: var(--low);">0</h3><p>Low Risk</p>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid var(--medium);">
+                <h3 th:text="${stats.mediumRisk}" style="color: var(--medium);">0</h3><p>Medium Risk</p>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid var(--high);">
+                <h3 th:text="${stats.highRisk}" style="color: var(--high);">0</h3><p>High Risk</p>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid var(--critical);">
+                <h3 th:text="${stats.criticalRisk}" style="color: var(--critical);">0</h3><p>Critical</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>🔄 Recent Transactions</h2>
+            <a th:href="@{/transactions}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <table>
+            <thead><tr><th>Txn ID</th><th>Customer</th><th>Amount</th><th>Method</th><th>Risk</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody>
+                <tr th:each="txn : ${recentTxns}" th:if="${txnStat.index < 8}">
+                    <td><a th:href="@{'/transactions/' + ${txn.id}}" style="color: var(--primary-light);" th:text="${txn.transactionId}">TXN</a></td>
+                    <td th:text="${txn.customerName}">Name</td>
+                    <td th:text="'₹' + ${#numbers.formatDecimal(txn.amount, 0, 'COMMA', 0, 'POINT')}">₹0</td>
+                    <td th:text="${txn.paymentMethod}">UPI</td>
+                    <td><span class="badge" th:classappend="'badge-' + ${txn.riskLevel.name().toLowerCase()}" th:text="${txn.riskScore} + ' - ' + ${txn.riskLevel}">0</span></td>
+                    <td><span class="badge" th:classappend="'badge-' + ${txn.status.name().toLowerCase()}" th:text="${txn.status}">OK</span></td>
+                    <td th:text="${#temporals.format(txn.transactionTime, 'dd-MMM HH:mm')}">Date</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Open Alerts -->
+    <div class="card" th:if="${!#lists.isEmpty(alerts)}">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>🚨 Open Alerts (<span th:text="${#lists.size(alerts)}">0</span>)</h2>
+            <a th:href="@{/alerts}" class="btn btn-danger btn-sm">View All Alerts</a>
+        </div>
+        <table>
+            <thead><tr><th>Alert</th><th>Transaction</th><th>Type</th><th>Severity</th><th>Time</th></tr></thead>
+            <tbody>
+                <tr th:each="alert : ${alerts}" th:if="${alertStat.index < 5}">
+                    <td th:text="${alert.alertMessage}" style="font-size: 0.85rem;">Msg</td>
+                    <td><a th:href="@{'/transactions/' + ${alert.transaction.id}}" style="color: var(--primary-light);" th:text="${alert.transaction.transactionId}">TXN</a></td>
+                    <td><span class="badge badge-critical" th:text="${alert.alertType}">TYPE</span></td>
+                    <td><span th:text="${alert.severity} + '/5'" style="color:var(--critical);font-weight:700;">5/5</span></td>
+                    <td th:text="${#temporals.format(alert.createdAt, 'dd-MMM HH:mm')}">Date</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+

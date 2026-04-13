@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Rules - Fraud Detection</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🛡️ Fraud Detection System</h1>
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/transactions}">Transactions</a>
+        <a th:href="@{/transactions/new}">+ New Txn</a>
+        <a th:href="@{/alerts}">Alerts</a>
+        <a th:href="@{/rules}">Rules</a>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+        <h2 style="color:var(--primary-light);">⚙️ Fraud Detection Rules</h2>
+        <a th:href="@{/rules/new}" class="btn btn-primary btn-sm">+ Add Rule</a>
+    </div>
+
+    <table>
+        <thead><tr><th>ID</th><th>Rule Name</th><th>Type</th><th>Description</th><th>Threshold</th><th>Risk Points</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+            <tr th:each="rule : ${rules}">
+                <td th:text="${rule.id}">1</td>
+                <td th:text="${rule.ruleName}" style="font-weight:600;">Rule</td>
+                <td><span class="badge badge-medium" th:text="${rule.ruleType}">TYPE</span></td>
+                <td th:text="${rule.description}" style="font-size:0.85rem;">Desc</td>
+                <td th:text="${rule.thresholdValue}">0</td>
+                <td><span style="color:var(--critical);font-weight:700;" th:text="'+' + ${rule.riskPoints}">+25</span></td>
+                <td>
+                    <span th:if="${rule.enabled}" class="badge badge-approved">ACTIVE</span>
+                    <span th:if="${!rule.enabled}" class="badge badge-pending">DISABLED</span>
+                </td>
+                <td style="display:flex;gap:0.3rem;">
+                    <a th:href="@{'/rules/' + ${rule.id} + '/toggle'}" class="btn btn-outline btn-sm"
+                       th:text="${rule.enabled ? 'Disable' : 'Enable'}">Toggle</a>
+                    <a th:href="@{'/rules/' + ${rule.id} + '/delete'}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Delete this rule?')">🗑</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
+

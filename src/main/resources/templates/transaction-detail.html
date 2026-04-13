@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Detail - Fraud Detection</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🛡️ Fraud Detection System</h1>
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/transactions}">Transactions</a>
+        <a th:href="@{/alerts}">Alerts</a>
+        <a th:href="@{/rules}">Rules</a>
+    </div>
+</nav>
+<div class="container" style="max-width:900px;">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${danger}" class="alert alert-danger" th:text="${danger}"></div>
+    <div th:if="${warning}" class="alert alert-warning" th:text="${warning}"></div>
+
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 th:text="'Transaction: ' + ${txn.transactionId}">TXN Detail</h2>
+            <span class="badge" style="font-size:1rem;padding:0.4rem 1rem;"
+                  th:classappend="'badge-' + ${txn.status.name().toLowerCase()}" th:text="${txn.status}">STATUS</span>
+        </div>
+
+        <!-- Risk Score Meter -->
+        <div style="margin:1.5rem 0;text-align:center;">
+            <h3 style="margin-bottom:0.5rem;">Risk Score: <span th:text="${txn.riskScore}"
+                th:style="'color:' + (${txn.riskScore >= 75} ? 'var(--critical)' : (${txn.riskScore >= 50} ? 'var(--high)' : (${txn.riskScore >= 25} ? 'var(--medium)' : 'var(--low)')))">0</span>/100</h3>
+            <div class="risk-meter" style="height:20px;">
+                <div class="risk-meter-fill" th:style="'width:' + ${txn.riskScore} + '%; background: linear-gradient(90deg, var(--low), ' + (${txn.riskScore >= 75} ? 'var(--critical)' : (${txn.riskScore >= 50} ? 'var(--high)' : (${txn.riskScore >= 25} ? 'var(--medium)' : 'var(--low)'))) + ')'"></div>
+            </div>
+            <span class="badge" style="margin-top:0.5rem;font-size:0.9rem;padding:0.3rem 1rem;"
+                  th:classappend="'badge-' + ${txn.riskLevel.name().toLowerCase()}" th:text="${txn.riskLevel}">LEVEL</span>
+        </div>
+
+        <!-- Transaction Details -->
+        <div class="detail-grid">
+            <div class="detail-item"><label>Customer Name</label><span th:text="${txn.customerName}">Name</span></div>
+            <div class="detail-item"><label>Email</label><span th:text="${txn.customerEmail}">Email</span></div>
+            <div class="detail-item"><label>Amount</label><span th:text="'₹' + ${#numbers.formatDecimal(txn.amount, 0, 'COMMA', 2, 'POINT')}">₹0</span></div>
+            <div class="detail-item"><label>Currency</label><span th:text="${txn.currency}">INR</span></div>
+            <div class="detail-item"><label>Payment Method</label><span th:text="${txn.paymentMethod}">UPI</span></div>
+            <div class="detail-item"><label>Card Last 4</label><span th:text="${txn.cardLastFour != null ? '****' + txn.cardLastFour : 'N/A'}">****1234</span></div>
+            <div class="detail-item"><label>IP Address</label><span th:text="${txn.ipAddress}">0.0.0.0</span></div>
+            <div class="detail-item"><label>Country</label><span th:text="${txn.country}">India</span></div>
+            <div class="detail-item"><label>Shipping Address</label><span th:text="${txn.shippingAddress ?: 'N/A'}">Addr</span></div>
+            <div class="detail-item"><label>Billing Address</label><span th:text="${txn.billingAddress ?: 'N/A'}">Addr</span></div>
+            <div class="detail-item"><label>Device Fingerprint</label><span th:text="${txn.deviceFingerprint ?: 'N/A'}">FP</span></div>
+            <div class="detail-item"><label>Transaction Time</label><span th:text="${#temporals.format(txn.transactionTime, 'dd-MMM-yyyy HH:mm:ss')}">Date</span></div>
+        </div>
+
+        <!-- Risk Reasons -->
+        <div class="risk-reasons" th:if="${txn.riskReasons != null && !txn.riskReasons.isEmpty()}">
+            <h3 style="margin-bottom:0.75rem;color:var(--critical);">⚠️ Risk Factors</h3>
+            <div th:each="reason : ${txn.riskReasons.split(';')}" class="risk-reason">
+                <span th:text="${reason.trim()}">Reason</span>
+            </div>
+        </div>
+        <div th:if="${txn.riskReasons == null || txn.riskReasons.isEmpty()}" style="margin-top:1rem;">
+            <p style="color:var(--low);">✅ No risk factors detected — transaction is clean.</p>
+        </div>
+
+        <!-- Review Info -->
+        <div th:if="${txn.reviewedBy != null}" style="margin-top:1.5rem;padding:1rem;background:var(--bg);border-radius:8px;">
+            <h3 style="margin-bottom:0.5rem;">📋 Review Info</h3>
+            <p>Reviewed by: <strong th:text="${txn.reviewedBy}">Admin</strong></p>
+            <p>Reviewed at: <span th:text="${#temporals.format(txn.reviewedAt, 'dd-MMM-yyyy HH:mm')}">Date</span></p>
+        </div>
+
+        <!-- Actions -->
+        <div style="margin-top:1.5rem;display:flex;gap:0.5rem;flex-wrap:wrap;" th:if="${txn.status.name() != 'APPROVED' and txn.status.name() != 'BLOCKED'}">
+            <form th:action="@{'/transactions/' + ${txn.id} + '/status'}" method="post" style="display:flex;gap:0.5rem;align-items:center;">
+                <input type="hidden" name="reviewer" value="Admin">
+                <button type="submit" name="status" value="APPROVED" class="btn btn-success btn-sm">✅ Approve</button>
+                <button type="submit" name="status" value="BLOCKED" class="btn btn-danger btn-sm">🚫 Block</button>
+                <button type="submit" name="status" value="UNDER_REVIEW" class="btn btn-warning btn-sm">🔍 Under Review</button>
+            </form>
+        </div>
+    </div>
+
+    <a th:href="@{/transactions}" class="btn btn-outline">← Back to Transactions</a>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - Fraud Detection</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🛡️ Fraud Detection System</h1>
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/transactions}">Transactions</a>
+        <a th:href="@{/transactions/new}">+ New Txn</a>
+        <a th:href="@{/alerts}">Alerts</a>
+        <a th:href="@{/rules}">Rules</a>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="color: var(--primary-light);" th:text="${pageTitle != null ? pageTitle : 'All Transactions'}">All Transactions</h2>
+        <div style="display: flex; gap: 0.5rem;">
+            <a th:href="@{/transactions}" class="btn btn-outline btn-sm">All</a>
+            <a th:href="@{/transactions/flagged}" class="btn btn-warning btn-sm">⚠ Flagged</a>
+            <a th:href="@{/transactions/fraudulent}" class="btn btn-danger btn-sm">🚨 Fraud</a>
+            <a th:href="@{/transactions/new}" class="btn btn-primary btn-sm">+ New</a>
+        </div>
+    </div>
+
+    <table>
+        <thead><tr>
+            <th>Txn ID</th><th>Customer</th><th>Email</th><th>Amount</th><th>Method</th>
+            <th>Country</th><th>Risk Score</th><th>Risk Level</th><th>Status</th><th>Time</th>
+        </tr></thead>
+        <tbody>
+            <tr th:each="txn : ${transactions}">
+                <td><a th:href="@{'/transactions/' + ${txn.id}}" style="color: var(--primary-light);" th:text="${txn.transactionId}">TXN</a></td>
+                <td th:text="${txn.customerName}">Name</td>
+                <td th:text="${txn.customerEmail}" style="font-size:0.85rem;">email</td>
+                <td th:text="'₹' + ${#numbers.formatDecimal(txn.amount, 0, 'COMMA', 0, 'POINT')}">₹0</td>
+                <td th:text="${txn.paymentMethod}">UPI</td>
+                <td th:text="${txn.country}">India</td>
+                <td>
+                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                        <span th:text="${txn.riskScore}">0</span>
+                        <div class="risk-meter" style="width:60px;">
+                            <div class="risk-meter-fill" th:style="'width:' + ${txn.riskScore} + '%; background:' + (${txn.riskScore >= 75} ? 'var(--critical)' : (${txn.riskScore >= 50} ? 'var(--high)' : (${txn.riskScore >= 25} ? 'var(--medium)' : 'var(--low)')))"></div>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="badge" th:classappend="'badge-' + ${txn.riskLevel.name().toLowerCase()}" th:text="${txn.riskLevel}">LOW</span></td>
+                <td><span class="badge" th:classappend="'badge-' + ${txn.status.name().toLowerCase()}" th:text="${txn.status}">OK</span></td>
+                <td th:text="${#temporals.format(txn.transactionTime, 'dd-MMM HH:mm')}" style="font-size:0.85rem;">Date</td>
+            </tr>
+        </tbody>
+    </table>
+    <div th:if="${#lists.isEmpty(transactions)}" style="text-align:center;padding:3rem;color:var(--text-muted);">
+        <h3>No transactions found</h3>
+    </div>
+</div>
+</body>
+</html>
+

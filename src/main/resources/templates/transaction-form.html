@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Transaction - Fraud Detection</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🛡️ Fraud Detection System</h1>
+    <div class="nav-links">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/transactions}">Transactions</a>
+        <a th:href="@{/alerts}">Alerts</a>
+        <a th:href="@{/rules}">Rules</a>
+    </div>
+</nav>
+<div class="container" style="max-width:700px;">
+    <div class="card">
+        <h2>💳 Process New Transaction</h2>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem;">Enter payment details — the fraud engine will analyze it in real-time.</p>
+
+        <form th:action="@{/transactions/process}" method="post" th:object="${transaction}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Customer Name</label>
+                    <input type="text" th:field="*{customerName}" placeholder="e.g., Rahul Sharma" required>
+                </div>
+                <div class="form-group">
+                    <label>Customer Email</label>
+                    <input type="email" th:field="*{customerEmail}" placeholder="e.g., rahul@gmail.com" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" th:field="*{amount}" step="0.01" min="1" placeholder="e.g., 15000" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select th:field="*{paymentMethod}" required>
+                        <option value="">-- Select --</option>
+                        <option value="CREDIT_CARD">Credit Card</option>
+                        <option value="DEBIT_CARD">Debit Card</option>
+                        <option value="UPI">UPI</option>
+                        <option value="NET_BANKING">Net Banking</option>
+                        <option value="WALLET">Wallet</option>
+                        <option value="COD">Cash on Delivery</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Card Last 4 Digits (if card)</label>
+                    <input type="text" th:field="*{cardLastFour}" maxlength="4" placeholder="e.g., 1234">
+                </div>
+                <div class="form-group">
+                    <label>IP Address</label>
+                    <input type="text" th:field="*{ipAddress}" placeholder="e.g., 103.21.5.44" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Country</label>
+                    <select th:field="*{country}" required>
+                        <option value="">-- Select --</option>
+                        <option value="India">India</option>
+                        <option value="USA">USA</option>
+                        <option value="UK">UK</option>
+                        <option value="Germany">Germany</option>
+                        <option value="Nigeria">Nigeria</option>
+                        <option value="Russia">Russia</option>
+                        <option value="China">China</option>
+                        <option value="Iran">Iran</option>
+                        <option value="Unknown">Unknown</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Device Fingerprint</label>
+                    <input type="text" th:field="*{deviceFingerprint}" placeholder="e.g., FP-83721">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Shipping Address</label>
+                    <input type="text" th:field="*{shippingAddress}" placeholder="e.g., Mumbai, MH">
+                </div>
+                <div class="form-group">
+                    <label>Billing Address</label>
+                    <input type="text" th:field="*{billingAddress}" placeholder="e.g., Mumbai, MH">
+                </div>
+            </div>
+
+            <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex:1;font-size:1.05rem;">🔍 Analyze & Process</button>
+                <a th:href="@{/transactions}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
+
